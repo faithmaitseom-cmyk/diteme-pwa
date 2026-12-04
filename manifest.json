@@ -1,0 +1,22 @@
+{
+  "name": "Diteme — Southern African Languages",
+  "short_name": "Diteme",
+  "description": "Learn Setswana, Ikalanga, Shiyeyi, Otjiherero, Naro, Shona, Ndebele, and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d0c",
+  "theme_color": "#0f8f7e",
+  "icons": [
+    {
+      "src": "https://em-content.zobj.net/source/apple/391/globe-showing-europe-africa_1f30d.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://em-content.zobj.net/source/apple/391/globe-showing-europe-africa_1f30d.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
