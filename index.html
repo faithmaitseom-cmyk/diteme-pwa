@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Diteme — Southern African Languages</title>
+<meta name="theme-color" content="#090d0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Diteme">
+<link rel="manifest" href="/manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #090d0c;
+  --card: #121918;
+  --card2: #182220;
+  --ink: #f1f5f4;
+  --mut: #8fa19d;
+  --pri: #2dd4bf;
+  --pi: #04201c;
+  --acc: #f59e0b;
+  --gem: #38bdf8;
+  --ok: #22c55e;
+  --bad: #ef4444;
+  --line: #222f2d;
+}
+:root[data-theme="light"] {
+  --bg: #fbf6ec;
+  --card: #ffffff;
+  --card2: #f4ede0;
+  --ink: #1f2a2e;
+  --mut: #6b767a;
+  --pri: #0f8f7e;
+  --pi: #ffffff;
+  --acc: #e6901c;
+  --gem: #0284c7;
+  --ok: #16a34a;
+  --bad: #dc2626;
+  --line: #e6dccb;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#app {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(92px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+}
+h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -0.5px; }
+h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -0.3px; }
+h3 { margin: 0 0 6px; font-size: 17px; }
+p { margin: 6px 0; }
+.mut { color: var(--mut); }
+.cen { text-align: center; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card, .tile {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  margin: 10px 0;
+  width: 100%;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  word-wrap: break-word;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  cursor: pointer;
+  min-height: 104px;
+  transition: transform .1s ease, border-color .15s ease;
+}
+.tile:active, .card:active { transform: scale(0.985); }
+.tile span { font-size: 26px; }
+.tile b { font-size: 15px; }
+.tile small { color: var(--mut); font-size: 12px; }
+.lock { opacity: 0.48; }
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  margin: 10px 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--pri);
+  color: var(--pi);
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+.btn.alt {
+  background: var(--card);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+}
+.btn.sm {
+  width: auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  margin: 0;
+  font-size: 13px;
+  border-radius: 11px;
+}
+.btn.danger { background: var(--bad); color: #fff; }
+.bar {
+  height: 10px;
+  background: var(--line);
+  border-radius: 99px;
+  margin: 8px 0;
+  overflow: hidden;
+  width: 100%;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+  border-radius: 99px;
+  transition: width .25s ease;
+}
+.big {
+  font-size: 32px;
+  font-weight: 800;
+  text-align: center;
+  margin: 18px 0 8px;
+  overflow-wrap: anywhere;
+}
+.opt {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 8px 0;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 10px 14px;
+  text-align: left;
+}
+.opt.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, var(--card)); }
+.opt.bad { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 18%, var(--card)); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 4px 4px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.chip.on { background: var(--pri); color: var(--pi); border-color: var(--pri); font-weight: 600; }
+.slot {
+  min-height: 60px;
+  border: 1.5px dashed var(--line);
+  border-radius: 15px;
+  padding: 8px;
+  margin: 10px 0;
+  background: var(--card2);
+}
+.note {
+  background: color-mix(in srgb, var(--acc) 16%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.link {
+  background: none;
+  border: 0;
+  color: var(--pri);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.inp {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  margin: 6px 0;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--card2);
+  border: 1px solid var(--line);
+}
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  backdrop-filter: blur(12px);
+  border-top: 1.5px solid var(--line);
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+}
+.nav button {
+  background: none;
+  border: 0;
+  color: var(--mut);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 4px 8px;
+  min-width: 58px;
+}
+.nav button.on { color: var(--pri); }
+.nav button span { font-size: 20px; }
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal {
+  background: var(--card);
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: 22px 22px 0 0;
+  padding: 20px 18px 32px;
+  border-top: 1.5px solid var(--line);
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.stat-box {
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.stat-box b { display: block; font-size: 18px; }
+.stat-box small { font-size: 11px; color: var(--mut); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="nav-root"></div>
+<div id="modal-root"></div>
+
+<script>
+// ============================================================================
+// 1. SUPABASE CONFIGURATION (Replace with your Supabase Project URL & Anon Key)
+// ============================================================================
+var SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+var SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+var sb = null;
+try {
+  if (SUPABASE_URL.indexOf("YOUR_PROJECT_ID") === -1 && window.supabase) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) { console.warn("Supabase running in local fallback mode"); }
+
+// ============================================================================
+// 2. EXPANDED SOUTHERN AFRICAN LANGUAGE CURRICULUM (12 LANGUAGES)
+// ============================================================================
+var SYL = [
+  ["Greetings & Respect", "👋"],
+  ["Numbers & Counting", "🔢"],
+  ["Everyday Phrases", "💬"],
+  ["Questions & Travel", "🧭"],
+  ["Family & Community", "👪"],
+  ["Nature & Wildlife", "🦁"],
+  ["Food & Home", "🍲"],
+  ["Body & Wellbeing", "🫀"]
+];
+
+var L = [
+  ["tn", "Setswana", "🦓"],
+  ["kl", "Ikalanga", "🌳"],
+  ["yy", "Shiyeyi", "🌾"],
+  ["sh", "Shona", "🪨"],
+  ["nd", "Ndebele", "🦁"],
+  ["hr", "Otjiherero", "🐄"],
+  ["nr", "Naro", "☀️"],
+  ["tm", "Thimbukushu", "🛶"],
+  ["sa", "Sesarwa", "🏜️"],
+  ["zz", "Zezuru", "🏡"],
+  ["kg", "Shekgalagari", "🐪"],
+  ["sb", "Subiya", "🐘"]
+];
+
+var D = {
+  tn: {
+    0: [["Hello (one person)","Dumela"],["Hello (elders / many)","Dumelang"],["How are you?","O kae?"],["I am fine","Ke teng"],["Thank you","Ke a leboga"],["Thank you very much","Ke a leboga thata"],["Please","Tsweetswee"],["Excuse me / Sorry","Intshwarele"],["Go well","Tsamaya sentle"],["Stay well","Sala sentle"],["Good night","Robala sentle"]],
+    1: [["One","nngwe"],["Two","pedi"],["Three","tharo"],["Four","nne"],["Five","tlhano"],["Six","thataro"],["Seven","supa"],["Eight","robedi"],["Nine","robongwe"],["Ten","lesome"],["Twenty","masome a mabedi"],["Hundred","lekgolo"]],
+    2: [["My name is Neo","Leina la me ke Neo"],["I like water","Ke rata metsi"],["I need food","Ke tlhoka dijo"],["I love you","Ke a go rata"],["I come from Botswana","Ke tswa kwa Botswana"],["I am learning Setswana","Ke ithuta Setswana"],["I understand","Ke a tlhaloganya"],["I do not know","Ga ke itse"]],
+    3: [["Where are you from?","O tswa kae?"],["What is your name?","Leina la gago ke mang?"],["Where are you going?","O ya kae?"],["I am going home","Ke ya gae"],["How much is this?","Ke bokae?"],["It is raining","Pula e a na"],["I want to go to school","Ke batla go ya sekolong"]],
+    4: [["Mother","mma"],["Father","rra"],["Brother","buti"],["Sister","sesi"],["Child","ngwana"],["Friend","tsala"],["Grandmother","nkoko"],["Grandfather","ntatemogolo"],["Family","lolwapa"]],
+    5: [["Cow","kgomo"],["Dog","ntša"],["Cat","katse"],["Lion","tau"],["Elephant","tlou"],["Tree","setlhare"],["Sun","letsatsi"],["Rain","pula"],["Water","metsi"],["Moon","ngwedi"]],
+    6: [["Food","dijo"],["Porridge","bogobe"],["Meat","nama"],["Milk","maši"],["Bread","borotho"],["House","ntlo"],["Fire","molelo"],["Plate","sejana"]],
+    7: [["Head","tlhogo"],["Eye","leitlho"],["Hand","seatla"],["Heart","pelo"],["Water is life","Metsi ke botshelo"],["I am tired","Ke lapile"],["I am happy","Ke itumetse"]]
+  },
+  kl: {
+    0: [["Good morning","Dumilani"],["How are you?","Mamuka tjini?"],["I am fine, thanks","Tamuka totibathu"],["Thank you","Ndaboka"],["Thank you very much","Ndaboka kwazo"],["Welcome","Amukelani"],["Go well","Endani zwibuyanana"],["Stay well","Salani zwibuyanana"]],
+    1: [["One","ngompela"],["Two","mbili"],["Three","nhatu"],["Four","nna"],["Five","shanu"],["Six","nhanhatu"],["Seven","nomwe"],["Eight","sere"],["Nine","pfemba"],["Ten","gumi"]],
+    2: [["What is your name?","Zina lilo ndiani?"],["My name is Tshepo","Zina lile ndi Tshepo"],["Who are you?","Ndi ingwi ani?"],["It was nice meeting you","Ndoshatha kushangana na’ngwi"],["I am learning Ikalanga","Ndodziba tjikalanga"],["I understand","Ndozwiziba"]],
+    3: [["How much is this?","Kuthu ikoku kodana bungana?"],["It is very hot","Kopisa kwazo"],["Where are you going?","Moenda ngapani?"],["I am going home","Ndoenda kuyi"],["I do not know Kalanga well","Anditoziba tjikalanga zwibuyanana"]],
+    4: [["Mother","mme"],["Father","tate"],["Child","ngwana"],["Friend","shamwari"],["Grandmother","gogo"],["Brother / Sibling","hama"]],
+    5: [["Cow","ng’ombe"],["Dog","mbwa"],["Elephant","zhou"],["Lion","shumba"],["Water","vura"],["Rain","mvula"],["Sun","zuva"],["Tree","muti"]]
+  },
+  yy: {
+    0: [["Good morning","Utishire"],["Good morning (many)","Ni tishire"],["How are you?","Ma tambuka?"],["I am fine","Nda tambuka"],["Thank you","Nda kumbiiri"],["Yes","Ii"],["No","Aya"],["Goodbye (afternoon)","Urashara"],["Sleep well","Rara naqa"]],
+    1: [["One","Uchiki"],["Two","Uyiri"],["Three","Utaato"],["Four","Unee"],["Five","Ushano"],["Six","Uvundja uneye"],["Seven","Uvundja utaato"],["Eight","Uvundja uyiri"],["Nine","Uvundja uchiki"],["Ten","Ldikumi"]],
+    2: [["What is your name?","Ldina ldwee ndji yani?"],["I speak Shiyeyi","I ndi ku hweta Shiyeyi"],["I don’t speak Shiyeyi","Kandi hweta Shiyeyi"],["I don’t know","Ka ndi yizire"],["I understand","Nda ti yivuruka"],["I like Botswana","Ndi siine Wutswana"]],
+    3: [["Where are you going?","Ikure ma teenda?"],["Where do you come from?","Ikure ma ti dzwa?"],["Do you speak Shiyeyi?","U ku hweta Shiyeyi?"],["I have one child","Ndi na mupundi u chiki"],["I want to come back","Nda ti shaka ku ka shuuka"]],
+    4: [["Mother","ima"],["Father","tate"],["Grandfather","baba"],["Grandmother","nakuranga"],["My child","mwananga"],["My wife","mukazanga"]],
+    5: [["Cow","eng’ombe"],["Dog","umbwa"],["Lion","undavu"],["Elephant","undjovo"],["Hippo","unvuvu"],["Crocodile","ung’andu"],["Leopard","ungwe"],["Buffalo","unyati"]]
+  },
+  sh: {
+    0: [["Hello (informal)","Mhoro"],["Hello (respectful)","Mhoroi"],["How are you?","Makadii?"],["I am fine","Ndiripo"],["Thank you","Mazvita"],["Thank you very much","Ndatenda chaizvo"],["Please","Ndapota"],["Goodbye","Chisarai zvakanaka"]],
+    1: [["One","potsi"],["Two","piri"],["Three","tatu"],["Four","ina"],["Five","shanu"],["Six","tanhatu"],["Seven","nomwe"],["Eight","sere"],["Nine","pfumbamwe"],["Ten","gumi"]],
+    2: [["What is your name?","Unonzi ani?"],["My name is Tariro","Ndinonzi Tariro"],["I love you","Ndinokuda"],["I am learning Shona","Ndiri kudzidza ChiShona"],["Where are you going?","Uri kuenda kupi?"],["Water","mvura"],["Food","chikafu"]]
+  },
+  nd: {
+    0: [["Hello (one person)","Sawubona"],["Hello (many)","Salibonani"],["How are you?","Unjani?"],["I am fine","Ngikhona"],["Thank you","Ngiyabonga"],["Please","Ngiyacela"],["Go well","Hamba kahle"],["Stay well","Sala kahle"]],
+    1: [["One","kunye"],["Two","kubili"],["Three","kuthathu"],["Four","kune"],["Five","kuhlanu"],["Six","isithupha"],["Seven","isikhombisa"],["Eight","isificaminwembili"],["Nine","isificamunwemunye"],["Ten","itshumi"]],
+    2: [["What is your name?","Ungubani ibizo lakho?"],["My name is Sipho","Ibizo lami nguSipho"],["I love you","Ngiyakuthanda"],["Water","amanzi"],["Food","ukudla"],["Friend","umngane"]]
+  },
+  hr: {
+    0: [["Hello","Moro"],["How are you?","Ove u ri vi?"],["I am fine","Mba penduka nawa"],["Thank you","Okuhepa"],["Thank you very much","Okuhepa tjinene"],["Good morning","Wa penduka"],["Good night","Kaende nawa"]],
+    1: [["One","imwe"],["Two","imbari"],["Three","indatu"],["Four","ine"],["Five","indano"],["Ten","omurongo"]],
+    2: [["What is your name?","Ena roye oove ani?"],["My name is Kave","Ena randje owami Kave"],["Water","omeva"],["Cow","ongombe"],["House","ondjuwo"],["Friend","epanga"]]
+  },
+  nr: {
+    0: [["Good morning","!Gãi tsē"],["How are you?","Du xae?"],["I am well","Tiri !gãi"],["Thank you","Aio"],["Goodbye","!Gãi !ũ"]],
+    1: [["One","|ui"],["Two","|am"],["Three","!nona"],["Four","haka"],["Five","koro"]],
+    2: [["Water","tshàa"],["Sun","|am"],["Rain","túú"],["Fire","|’áé"],["Friend","|hòò"]]
+  },
+  tm: {
+    0: [["Good morning","Morokeni"],["How are you?","Mwa kara po?"],["I am fine","Nda kara po"],["Thank you","Nda pandura"],["Go well","Enda nawa"]],
+    1: [["One","ghofotji"],["Two","ghuwadi"],["Three","ghuhatu"],["Four","ghune"],["Five","ghutano"]]
+  },
+  sa: {
+    0: [["Hello","Dumela / !Gãi"],["How are you?","O kae / Du xae?"],["Thank you","Ke a leboga / Aio"],["Water","tshaa"],["Sun","|am"]],
+    1: [["One","|ui"],["Two","|am"],["Three","!nona"]]
+  },
+  zz: {
+    0: [["Good morning","Mangwanani"],["How are you?","Makadii henyu?"],["I am fine","Tiripo kana makadiiwo"],["Thank you","Maita basa"],["Good night","Rarai zvakanaka"]],
+    1: [["One","poshi"],["Two","piri"],["Three","tatu"],["Four","ina"],["Five","shanu"]]
+  },
+  kg: {
+    0: [["Hello","Dumela"],["How are you?","O kae?"],["I am fine","Ke teng"],["Thank you","Ke a leboga"],["Go well","Tsamaya sentle"]],
+    1: [["One","ngwe"],["Two","beri"],["Three","raro"],["Four","nne"],["Five","tlhano"]]
+  },
+  sb: {
+    0: [["Good morning","Mwabuka buti"],["How are you?","Mu li cwani?"],["I am fine","Ni li hande"],["Thank you","Ni itumezi"],["Go well","Mu ende hande"]],
+    1: [["One","komwe"],["Two","tobili"],["Three","totatwe"],["Four","tone"],["Five","totano"]]
+  }
+};
+
+// ============================================================================
+// 3. STATE, MEDALS, CHALLENGES & DAILY TASKS ENGINE
+// ============================================================================
+var RL = { tn: "tn-ZA", sh: "sn-ZW", nd: "zu-ZA" };
+var AVATARS = ["🦁","🐘","🦓","🐄","🦒","🐢","🦅","🐆","🦏","🦩","🌍","🔥"];
+
+var MEDALS = [
+  { id: "bronze", icon: "🥉", name: "Bronze Explorer", minXp: 0, desc: "Starting the Southern African language journey" },
+  { id: "silver", icon: "🥈", name: "Silver Speaker", minXp: 150, desc: "Earned 150+ XP across lessons" },
+  { id: "gold", icon: "🥇", name: "Gold Linguist", minXp: 400, desc: "Earned 400+ XP and mastered phrases" },
+  { id: "diamond", icon: "💎", name: "Diamond Elder", minXp: 850, desc: "Earned 850+ XP — cultural ambassador" },
+  { id: "legend", icon: "👑", name: "Kalahari Legend", minXp: 1500, desc: "1,500+ XP — elite Diteme scholar" }
+];
+
+var CHALLENGES_CATALOG = [
+  { id: "weekend_sprint", icon: "⚡", title: "Weekend XP Sprint", cost: 30, rewardXp: 120, rewardGems: 50, desc: "Complete 2 lessons today to win +120 XP & 50 Gems!", targetLessons: 2 },
+  { id: "perfectionist", icon: "🎯", title: "Flawless Tongue Trial", cost: 40, rewardXp: 150, rewardGems: 75, desc: "Complete a quiz with 0 mistakes for massive bonus rewards.", targetPerfect: 1 },
+  { id: "polyglot_taste", icon: "🌍", title: "Polyglot Sampler", cost: 25, rewardXp: 100, rewardGems: 45, desc: "Practice in at least 2 different languages.", targetLangs: 2 }
+];
+
+var S = {
+  userId: null,
+  email: "",
+  isGuest: false,
+  username: "learner",
+  display_name: "Learner",
+  avatar: "🦁",
+  bio: "Exploring Southern African languages on Diteme.",
+  native_lang: "Setswana",
+  learning_goal: "10 mins / day",
+  xp: 0,
+  gems: 50,
+  streak: 1,
+  best_streak: 1,
+  last_active_date: "",
+  completed_levels: {},
+  completed_langs: [],
+  perf_count: 0,
+  dq_count: 0,
+  daily_tasks: { date: "", lessons: 0, perfect: 0, daily_quiz: false, claimed: [] },
+  active_challenges: [],
+  preferences: { sound: true, theme: "dark", reminders: true, public_profile: true, friend_requests: true }
+};
+
+var TAB = "learn";
+var v = {};
+var AC = null;
+
+function todayStr(offset) {
+  var d = new Date();
+  d.setDate(d.getDate() + (offset || 0));
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"]/g, function(c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c];
+  });
+}
+
+function getMedal(xp) {
+  var m = MEDALS[0];
+  for (var i = 0; i < MEDALS.length; i++) {
+    if (xp >= MEDALS[i].minXp) m = MEDALS[i];
+  }
+  return m;
+}
+
+function getNextMedal(xp) {
+  for (var i = 0; i < MEDALS.length; i++) {
+    if (xp < MEDALS[i].minXp) return MEDALS[i];
+  }
+  return null;
+}
+
+function ensureDailyState() {
+  var t = todayStr(0);
+  if (!S.daily_tasks || S.daily_tasks.date !== t) {
+    S.daily_tasks = { date: t, lessons: 0, perfect: 0, daily_quiz: false, claimed: [] };
+  }
+  if (S.last_active_date !== t) {
+    S.streak = (S.last_active_date === todayStr(-1)) ? (S.streak + 1) : 1;
+    S.last_active_date = t;
+    S.best_streak = Math.max(S.best_streak || 1, S.streak);
+    S.xp += 10;
+  }
+  document.documentElement.setAttribute("data-theme", S.preferences.theme || "dark");
+}
+
+async function saveState() {
+  try {
+    localStorage.setItem("diteme_v3_state", JSON.stringify(S));
+  } catch (e) {}
+
+  if (sb && S.userId && !S.isGuest) {
+    try {
+      await sb.from("profiles").update({
+        username: S.username,
+        display_name: S.display_name,
+        avatar: S.avatar,
+        bio: S.bio,
+        native_lang: S.native_lang,
+        learning_goal: S.learning_goal,
+        xp: S.xp,
+        gems: S.gems,
+        streak: S.streak,
+        best_streak: S.best_streak,
+        last_active_date: S.last_active_date,
+        completed_levels: S.completed_levels,
+        completed_langs: S.completed_langs,
+        daily_tasks: S.daily_tasks,
+        active_challenges: S.active_challenges,
+        preferences: S.preferences
+      }).eq("id", S.userId);
+    } catch (e) {
+      console.warn("Cloud sync error:", e);
+    }
+  }
+}
+
+// ============================================================================
+// 4. AUDIO & QUIZ HELPERS
+// ============================================================================
+function beep(ok) {
+  if (!S.preferences.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    var t = AC.currentTime;
+    (ok ? [880, 1318] : [220, 165]).forEach(function(hz, i) {
+      var o = AC.createOscillator(), g = AC.createGain(), s = t + i * 0.12;
+      o.type = ok ? "sine" : "sawtooth";
+      o.frequency.value = hz;
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime(0.22, s + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + (ok ? 0.45 : 0.28));
+      o.connect(g);
+      g.connect(AC.destination);
+      o.start(s);
+      o.stop(s + 0.5);
+    });
+  } catch (e) {}
+}
+
+function lang(id) { return L.filter(function(x) { return x[0] === id; })[0]; }
+function lv(id) { return Object.keys(D[id] || {}).map(Number).sort(function(a, b) { return a - b; }); }
+function dn(id) { return S.completed_levels[id] || []; }
+function pct(id) { var n = lv(id).length; return n ? Math.round(dn(id).length / n * 100) : 0; }
+function opn(id, i) { var a = lv(id), k = a.indexOf(i); return k > -1 && a.slice(0, k).every(function(x) { return dn(id).indexOf(x) > -1; }); }
+function totalLevelsDone() {
+  var n = 0;
+  Object.keys(S.completed_levels).forEach(function(k) { n += (S.completed_levels[k] || []).length; });
+  return n;
+}
+function languagesStartedCount() {
+  return Object.keys(S.completed_levels).filter(function(k) { return (S.completed_levels[k] || []).length > 0; }).length;
+}
+function learnedPairs() {
+  var a = [];
+  Object.keys(S.completed_levels).forEach(function(id) {
+    if (D[id]) (S.completed_levels[id] || []).forEach(function(l) {
+      if (D[id][l]) a.push([id, l]);
+    });
+  });
+  return a;
+}
+
+function shuf(a) { return a.slice().sort(function() { return Math.random() - 0.5; }); }
+function bar(p) { return "<div class=bar><i style=\"width:" + Math.min(100, Math.max(0, p)) + "%\"></i></div>"; }
+function back(t, f) { return "<button class=link onclick=\"" + f + "\">← " + t + "</button>"; }
+function nz(s) { return s.toLowerCase().replace(/[.,?!…’'"“”]/g, "").replace(/\s+/g, " ").trim(); }
+function cl(t) { return t.replace(/[.,?!…]/g, ""); }
+function lev(a, b) {
+  var m = [], i, j;
+  for (i = 0; i <= a.length; i++) m[i] = [i];
+  for (j = 1; j <= b.length; j++) m[0][j] = j;
+  for (i = 1; i <= a.length; i++) {
+    for (j = 1; j <= b.length; j++) {
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return m[a.length][b.length];
+}
+function sim(a, b) { a = nz(a); b = nz(b); return 1 - lev(a, b) / Math.max(a.length, b.length, 1); }
+
+function render(html, showNav) {
+  document.getElementById("app").innerHTML = html;
+  var nav = document.getElementById("nav-root");
+  if (showNav) {
+    var items = [
+      ["learn", "🌍", "Learn"],
+      ["tasks", "🎯", "Tasks"],
+      ["ranks", "🏆", "Ranks"],
+      ["friends", "🤝", "Friends"],
+      ["profile", "👤", "Profile"]
+    ];
+    nav.innerHTML = "<nav class=nav>" + items.map(function(it) {
+      return "<button class=\"" + (TAB === it[0] ? "on" : "") + "\" onclick=\"switchTab('" + it[0] + "')\"><span>" + it[1] + "</span>" + it[2] + "</button>";
+    }).join("") + "</nav>";
+  } else {
+    nav.innerHTML = "";
+  }
+  window.scrollTo(0, 0);
+}
+
+function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
+function openModal(inner) {
+  document.getElementById("modal-root").innerHTML = "<div class=modal-bg onclick=\"if(event.target===this)closeModal()\"><div class=modal>" + inner + "</div></div>";
+}
+
+function switchTab(t) {
+  TAB = t;
+  if (t === "learn") home();
+  else if (t === "tasks") tasksView();
+  else if (t === "ranks") ranksView();
+  else if (t === "friends") friendsView();
+  else if (t === "profile") profileView();
+}
+
+// ============================================================================
+// 5. AUTHENTICATION & LEGAL POLICIES
+// ============================================================================
+var LEGAL_DOCS = {
+  terms: "<h2>Terms of Service</h2><p class=mut>Effective December 2026 · Diteme Language Platform</p>" +
+    "<p><b>1. Purpose:</b> Diteme provides interactive educational lessons in Southern African languages. Content is continuously refined with native speakers.</p>" +
+    "<p><b>2. Accounts & Fair Play:</b> Keep your login secure. Automated XP farming or abusive usernames/bios on the public leaderboard will result in account suspension.</p>" +
+    "<p><b>3. Virtual Gems & Rewards:</b> Gems earned through daily tasks are in-app learning points with no monetary cash value.</p>" +
+    "<button class=btn onclick=\"closeModal()\">Close</button>",
+  privacy: "<h2>Privacy Policy</h2><p class=mut>Effective December 2026 · Diteme Privacy Commitment</p>" +
+    "<p><b>1. Data We Collect:</b> Your email address (for authentication), chosen display name, avatar, learning progress, XP, streak, and friend connections.</p>" +
+    "<p><b>2. Microphone Usage:</b> Pronunciation exercises process speech via your browser's Speech Recognition API. Diteme does not store raw voice recordings on our servers.</p>" +
+    "<p><b>3. Visibility Controls:</b> You can hide your profile from the public leaderboard or disable friend requests anytime in <b>Settings → Privacy</b>.</p>" +
+    "<button class=btn onclick=\"closeModal()\">Close</button>"
+};
+
+function showLegal(type) { openModal(LEGAL_DOCS[type]); }
+
+var authMode = "login";
+function authView(errMsg) {
+  var isReg = authMode === "signup";
+  render(
+    "<div class=cen style=\"margin-top:16px\"><div style=\"font-size:48px\">🌍</div><h1>Diteme</h1><p class=mut>Master Southern African languages daily</p></div>" +
+    "<div class=card>" +
+      "<div class=row style=\"margin-bottom:10px\">" +
+        "<button class=\"btn sm " + (!isReg ? "" : "alt") + "\" style=\"flex:1\" onclick=\"authMode='login';authView()\">Sign In</button>" +
+        "<button class=\"btn sm " + (isReg ? "" : "alt") + "\" style=\"flex:1\" onclick=\"authMode='signup';authView()\">Create Account</button>" +
+      "</div>" +
+      (errMsg ? "<div class=note style=\"border-color:var(--bad)\">" + esc(errMsg) + "</div>" : "") +
+      (isReg ? "<input id=au_name class=inp placeholder=\"Display Name (e.g. Maitseo)\" maxlength=24>" +
+               "<input id=au_user class=inp placeholder=\"Unique Username (e.g. maitseo_bw)\" maxlength=18>" : "") +
+      "<input id=au_email class=inp type=email placeholder=\"Email address\">" +
+      "<input id=au_pass class=inp type=password placeholder=\"Password (min 6 characters)\">" +
+      (isReg ? "<label style=\"display:flex;align-items:flex-start;gap:8px;font-size:13px;margin:10px 0;color:var(--mut)\">" +
+               "<input type=checkbox id=au_terms style=\"margin-top:3px\">" +
+               "<span>I agree to the <a href=# onclick=\"event.preventDefault();showLegal('terms')\" style=\"color:var(--pri)\">Terms of Service</a> and <a href=# onclick=\"event.preventDefault();showLegal('privacy')\" style=\"color:var(--pri)\">Privacy Policy</a>.</span></label>" : "") +
+      "<button class=btn onclick=\"handleAuth()\">" + (isReg ? "Join Diteme 🚀" : "Sign In") + "</button>" +
+    "</div>" +
+    "<div class=cen><button class=link onclick=\"startGuest()\">Continue as Guest (Offline / Local Mode)</button></div>",
+    false
+  );
+}
+
+async function handleAuth() {
+  var email = document.getElementById("au_email").value.trim();
+  var pass = document.getElementById("au_pass").value;
+  if (!email || pass.length < 6) return authView("Please enter a valid email and a password of at least 6 characters.");
+
+  if (!sb) {
+    return authView("Supabase keys are not configured yet in index.html. Use Guest Mode below or add your Supabase URL & Anon Key!");
+  }
+
+  if (authMode === "signup") {
+    var dname = document.getElementById("au_name").value.trim() || "Learner";
+    var uname = (document.getElementById("au_user").value.trim() || ("user" + Math.floor(Math.random() * 9999))).toLowerCase().replace(/[^a-z0-9_]/g, "");
+    var agreed = document.getElementById("au_terms").checked;
+    if (!agreed) return authView("You must read and accept the Terms of Service and Privacy Policy to sign up.");
+
+    var res = await sb.auth.signUp({ email: email, password: pass });
+    if (res.error) return authView(res.error.message);
+    if (res.data && res.data.user) {
+      S.userId = res.data.user.id;
+      S.email = email;
+      S.isGuest = false;
+      S.display_name = dname;
+      S.username = uname;
+      S.gems = 50;
+      S.xp = 10;
+      ensureDailyState();
+      await sb.from("profiles").upsert({
+        id: S.userId,
+        username: S.username,
+        display_name: S.display_name,
+        avatar: S.avatar,
+        bio: S.bio,
+        xp: S.xp,
+        gems: S.gems,
+        streak: S.streak,
+        best_streak: S.best_streak,
+        last_active_date: S.last_active_date,
+        daily_tasks: S.daily_tasks,
+        preferences: S.preferences
+      });
+      TAB = "learn";
+      home();
+    }
+  } else {
+    var lres = await sb.auth.signInWithPassword({ email: email, password: pass });
+    if (lres.error) return authView(lres.error.message);
+    await loadCloudProfile(lres.data.user);
+  }
+}
+
+async function loadCloudProfile(user) {
+  S.userId = user.id;
+  S.email = user.email;
+  S.isGuest = false;
+  var p = await sb.from("profiles").select("*").eq("id", user.id).single();
+  if (p.data) {
+    Object.assign(S, p.data);
+    S.completed_levels = p.data.completed_levels || {};
+    S.completed_langs = p.data.completed_langs || [];
+    S.active_challenges = p.data.active_challenges || [];
+    S.preferences = Object.assign(S.preferences, p.data.preferences || {});
+  }
+  ensureDailyState();
+  await saveState();
+  TAB = "learn";
+  home();
+}
+
+function startGuest() {
+  try {
+    var saved = JSON.parse(localStorage.getItem("diteme_v3_state") || "null");
+    if (saved) Object.assign(S, saved);
+  } catch (e) {}
+  S.isGuest = true;
+  if (!S.display_name || S.display_name === "Learner") S.display_name = "Guest Learner";
+  ensureDailyState();
+  saveState();
+  TAB = "learn";
+  home();
+}
+
+// ============================================================================
+// 6. HOME / LEARN SCREEN
+// ============================================================================
+function topHUD() {
+  var medal = getMedal(S.xp);
+  return "<div class=card style=\"padding:12px 14px;margin-top:0\">" +
+    "<div class=row>" +
+      "<div style=\"display:flex;align-items:center;gap:10px;min-width:0\">" +
+        "<span style=\"font-size:32px\">" + S.avatar + "</span>" +
+        "<div style=\"min-width:0\">" +
+          "<div style=\"font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">" + esc(S.display_name) + "</div>" +
+          "<small class=mut>" + medal.icon + " " + medal.name + "</small>" +
+        "</div>" +
+      "</div>" +
+      "<div style=\"display:flex;gap:6px;flex-shrink:0\">" +
+        "<span class=pill>🔥 " + S.streak + "</span>" +
+        "<span class=pill style=\"color:var(--acc)\">⭐ " + S.xp + "</span>" +
+        "<span class=pill style=\"color:var(--gem)\">💎 " + S.gems + "</span>" +
+      "</div>" +
+    "</div>" +
+  "</div>";
+}
+
+function home() {
+  var hasLearned = learnedPairs().length > 0;
+  var dqDone = S.daily_tasks.daily_quiz;
+  render(
+    topHUD() +
+    (hasLearned
+      ? "<button class=\"btn " + (dqDone ? "alt" : "") + "\" onclick=\"dailyQuiz()\">" +
+        (dqDone ? "✅ Daily Quick Quiz Done · Practice Again" : "📅 Daily Quick Quiz (5 Qs · +35 XP & +15 💎)") + "</button>"
+      : "<div class=note>👋 Finish your first lesson below to unlock your <b>Daily Quick Quiz</b> and earn Gems!</div>") +
+    "<div class=row style=\"margin:12px 0 6px\"><h2>Choose a Language</h2><small class=mut>" + languagesStartedCount() + "/12 started</small></div>" +
+    "<div class=grid>" +
+      L.map(function(l) {
+        var id = l[0], has = lv(id).length > 0, doneCount = dn(id).length;
+        var isComp = S.completed_langs.indexOf(id) > -1;
+        return "<button class=\"tile" + (has ? "" : " lock") + "\" onclick=\"path('" + id + "')\">" +
+          "<div class=row><span>" + l[2] + "</span>" + (doneCount ? "<small class=pill>" + pct(id) + "%</small>" : "") + "</div>" +
+          "<div><b>" + l[1] + "</b><br><small>" +
+          (isComp ? "🏆 Mastered" : has ? (doneCount ? doneCount + " of " + lv(id).length + " levels" : lv(id).length + " levels ready") : "Coming soon") +
+          "</small></div></button>";
+      }).join("") +
+    "</div>",
+    true
+  );
+}
+
+function path(id) {
+  var l = lang(id), a = lv(id);
+  if (!a.length) {
+    return render(back("Languages", "home()") + "<h2>" + l[2] + " " + l[1] + "</h2><div class=card><b>Lessons coming soon</b><p class=mut>Native speaker recordings and vocabulary are being prepared.</p></div>", true);
+  }
+  render(
+    back("Languages", "home()") +
+    "<div class=row><h2>" + l[2] + " " + l[1] + "</h2><span class=pill>" + pct(id) + "% complete</span></div>" +
+    bar(pct(id)) +
+    (S.completed_langs.indexOf(id) > -1 ? "<div class=note>🏆 You completed every available level in " + l[1] + "!</div>" : "") +
+    SYL.map(function(s, i) {
+      var has = a.indexOf(i) > -1, fin = dn(id).indexOf(i) > -1, ok = fin || opn(id, i);
+      return "<button class=\"card" + (ok ? "" : " lock") + "\"" + (ok ? " onclick=\"learn('" + id + "'," + i + ",0)\"" : "") + ">" +
+        "<div class=row><b>" + s[1] + " Level " + (i + 1) + ": " + s[0] + "</b><span>" + (fin ? "✅" : ok ? "▶️" : has ? "🔒" : "⏳") + "</span></div>" +
+        "<small class=mut>" + (fin ? "Completed · Tap to review" : ok ? D[id][i].length + " words + 10-question quiz" : has ? "Complete previous level to unlock" : "Coming soon") + "</small>" +
+      "</button>";
+    }).join(""),
+    true
+  );
+}
+
+// ============================================================================
+// 7. FLASHCARD LEARNING & INTERACTIVE QUIZ ENGINE
+// ============================================================================
+function learn(id, l, i) {
+  var it = D[id][l], x = it[i], last = i === it.length - 1;
+  render(
+    back("Levels", "path('" + id + "')") +
+    "<p class=mut>Level " + (l + 1) + ": " + SYL[l][0] + " · Card " + (i + 1) + " of " + it.length + "</p>" +
+    bar((i + 1) / it.length * 100) +
+    "<div class=\"card cen\" style=\"padding:26px 16px\">" +
+      "<div class=mut style=\"font-size:13px\">ENGLISH</div>" +
+      "<div class=big style=\"font-size:26px;margin:6px 0 18px\">" + esc(x[0]) + "</div>" +
+      "<div class=mut style=\"font-size:13px\">" + lang(id)[1].toUpperCase() + "</div>" +
+      "<div class=big style=\"color:var(--pri);font-size:32px;margin:6px 0\">" + esc(x[1]) + "</div>" +
+    "</div>" +
+    (i > 0 ? "<button class=\"btn alt\" onclick=\"learn('" + id + "'," + l + "," + (i - 1) + ")\">Previous Card</button>" : "") +
+    "<button class=btn onclick=\"" + (last ? "quiz('" + id + "'," + l + ",false)" : "learn('" + id + "'," + l + "," + (i + 1) + ")") + "\">" +
+      (last ? "Start Quiz ✏️" : "Next Card →") +
+    "</button>",
+    false
+  );
+}
+
+function dailyQuiz() {
+  var a = learnedPairs();
+  if (!a.length) return;
+  var p = a[Math.floor(Math.random() * a.length)];
+  quiz(p[0], p[1], true);
+}
+
+function quiz(id, l, dly) {
+  var it = D[id][l], all = [], vocab = [], q = [], pool = shuf(it), nm = lang(id)[1];
+  lv(id).forEach(function(x) { all = all.concat(D[id][x]); });
+  all.forEach(function(y) {
+    y[1].split(" ").forEach(function(t) { t = cl(t); if (vocab.indexOf(t) < 0) vocab.push(t); });
+  });
+  function dis(x, d) {
+    var o = [], s = {}; s[x[d]] = 1;
+    shuf(it).concat(shuf(all)).forEach(function(y) { if (!s[y[d]] && o.length < 3) { s[y[d]] = 1; o.push(y[d]); } });
+    return o;
+  }
+  function ex(x) { return "“" + x[1] + "” means “" + x[0] + "” in " + nm + "."; }
+  function m1(x) { return { k: "mc", p: "What does this mean?", s: x[1], o: shuf(dis(x, 0).concat(x[0])), r: x[0], x: ex(x) }; }
+  function m2(x) { return { k: "mc", p: "How do you say this in " + nm + "?", s: x[0], o: shuf(dis(x, 1).concat(x[1])), r: x[1], x: ex(x) }; }
+
+  ["m1", "m2", "build", "fill", "m1", "pron", "build", "fill", "m2", "build"].forEach(function(t, k) {
+    var x = pool[k % pool.length], tk = x[1].split(" ").map(cl), b, r, ds, pre;
+    if ((t === "build" || t === "fill") && tk.length < 2) t = k % 2 ? "m2" : "m1";
+    if (t === "m1") q.push(m1(x));
+    else if (t === "m2") q.push(m2(x));
+    else if (t === "pron") q.push({ k: "pron", p: "Say this out loud", s: x[1], h: "Means: " + x[0], r: x[1], x: ex(x) });
+    else if (t === "build") q.push({ k: "build", p: "Tap words to build the phrase", s: x[0], b: shuf(tk.concat(shuf(vocab.filter(function(w) { return tk.indexOf(w) < 0; })).slice(0, 2))), r: x[1], x: ex(x) });
+    else {
+      b = 1 + Math.floor(Math.random() * (tk.length - 1)); r = tk[b];
+      ds = shuf(vocab.filter(function(w) { return w.toLowerCase() !== r.toLowerCase(); })).slice(0, 3);
+      pre = tk.slice(); pre[b] = "_____";
+      q.push(ds.length < 3 ? m2(x) : { k: "fill", p: "Choose the missing word", s: pre.join(" "), h: x[0], o: shuf(ds.concat(r)), r: r, x: ex(x) });
+    }
+  });
+  if (dly) q = q.slice(0, 5);
+  v = { id: id, lv: l, q: q, i: 0, wr: 0, res: null, pl: [], sel: null, pm: "", dly: dly };
+  qshow();
+}
+
+function qshow() {
+  var q = v.q[v.i], f = v.res, b = "";
+  if (q.k === "mc" || q.k === "fill") {
+    b = q.o.map(function(o, k) {
+      var c = "";
+      if (f) { if (o === q.r) c = " ok"; else if (k === v.sel) c = " bad"; }
+      return "<button class=\"opt" + c + "\" onclick=\"ans(" + k + ")\">" + esc(o) + "</button>";
+    }).join("");
+  } else if (q.k === "build") {
+    b = "<div class=slot>" + v.pl.map(function(i, j) { return "<button class=\"chip on\" onclick=\"rm(" + j + ")\">" + esc(q.b[i]) + "</button>"; }).join("") + "</div>" +
+        "<div>" + q.b.map(function(w, i) { return v.pl.indexOf(i) < 0 ? "<button class=chip onclick=\"add(" + i + ")\">" + esc(w) + "</button>" : ""; }).join("") + "</div>" +
+        (f ? "" : "<button class=btn onclick=\"chk()\">Check Answer</button>");
+  } else {
+    b = (f ? "" : "<button class=btn onclick=\"hear(0)\">🎤 Tap & Speak</button><div class=cen><button class=link onclick=\"skip()\">Skip speaking exercise</button></div>") +
+        (v.pm && !f ? "<div class=note>" + v.pm + "</div>" : "");
+  }
+
+  render(
+    "<div class=row>" +
+      "<button class=link onclick=\"home()\">✕ Quit</button>" +
+      "<span>" + "❤️".repeat(3 - v.wr) + "🖤".repeat(v.wr) + "</span>" +
+      "<button class=link onclick=\"S.preferences.sound=!S.preferences.sound;saveState();qshow()\">" + (S.preferences.sound ? "🔊" : "🔇") + "</button>" +
+    "</div>" +
+    bar(v.i * 100 / v.q.length) +
+    "<p class=\"mut cen\">Question " + (v.i + 1) + " of " + v.q.length + " · " + esc(q.p) + "</p>" +
+    "<div class=big style=\"font-size:" + (q.k === "mc" ? 30 : 24) + "px\">" + esc(q.s) + "</div>" +
+    (q.h ? "<p class=\"mut cen\">" + esc(q.h) + "</p>" : "") +
+    b +
+    (f ? "<div class=note>" + f.m + "</div><button class=btn onclick=\"nxt()\">" + (v.wr >= 3 && !v.dly ? "Continue" : v.i === v.q.length - 1 ? "See Results" : "Next →") + "</button>" : ""),
+    false
+  );
+}
+
+function fb(ok) {
+  var q = v.q[v.i];
+  if (v.res) return;
+  beep(ok);
+  v.res = { m: (ok ? "✅ Correct! " : "❌ Right answer: <b>" + esc(q.r) + "</b>. ") + esc(q.x) };
+  if (!ok) v.wr++;
+  qshow();
+}
+function ans(k) { if (!v.res) { v.sel = k; fb(v.q[v.i].o[k] === v.q[v.i].r); } }
+function add(i) { if (!v.res) { v.pl.push(i); qshow(); } }
+function rm(j) { if (!v.res) { v.pl.splice(j, 1); qshow(); } }
+function chk() { var q = v.q[v.i]; if (v.pl.length) fb(nz(v.pl.map(function(i) { return q.b[i]; }).join(" ")) === nz(q.r)); }
+function skip() { v.res = { m: "⏭️ Skipped. " + esc(v.q[v.i].x) }; qshow(); }
+
+function hear(retry) {
+  var q = v.q[v.i], R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) { v.pm = "Speech recognition isn't supported on this browser. Please skip."; return qshow(); }
+  var r = new R(); r.lang = retry ? "en-ZA" : (RL[v.id] || "en-ZA"); r.maxAlternatives = 3;
+  v.pm = "🎙️ Listening… speak clearly"; qshow();
+  r.onresult = function(e) {
+    var s = 0;
+    [].slice.call(e.results[0]).forEach(function(a) { s = Math.max(s, sim(a.transcript, q.r)); });
+    v.pm = ""; fb(s >= 0.5);
+  };
+  r.onerror = function(e) {
+    if (e.error === "language-not-supported" && !retry) return hear(1);
+    v.pm = "Couldn't capture audio. Try again or tap Skip."; qshow();
+  };
+  try { r.start(); } catch (x) {}
+}
+
+function nxt() {
+  if (v.wr >= 3 && !v.dly) return fail();
+  v.i++; v.pl = []; v.sel = null; v.res = null; v.pm = "";
+  if (v.i >= v.q.length) return fin();
+  qshow();
+}
+
+function fail() {
+  render(
+    "<div class=cen style=\"margin-top:30px\"><div style=\"font-size:64px\">💪</div><h2>Out of Hearts</h2><p class=mut>3 mistakes! Review the flashcards and try again.</p></div>" +
+    "<button class=btn onclick=\"quiz(v.id,v.lv,false)\">Restart Quiz</button>" +
+    "<button class=\"btn alt\" onclick=\"learn(v.id,v.lv,0)\">Review Cards First</button>",
+    false
+  );
+}
+
+function evaluateChallenges() {
+  var bonusNotes = [];
+  S.active_challenges = (S.active_challenges || []).filter(function(cid) {
+    var ch = CHALLENGES_CATALOG.filter(function(x) { return x.id === cid; })[0];
+    if (!ch) return false;
+    var won = false;
+    if (ch.targetLessons && S.daily_tasks.lessons >= ch.targetLessons) won = true;
+    if (ch.targetPerfect && S.daily_tasks.perfect >= ch.targetPerfect) won = true;
+    if (ch.targetLangs && languagesStartedCount() >= ch.targetLangs) won = true;
+    if (won) {
+      S.xp += ch.rewardXp;
+      S.gems += ch.rewardGems;
+      bonusNotes.push("🏆 Challenge Complete: <b>" + ch.title + "</b> (+" + ch.rewardXp + " XP, +" + ch.rewardGems + " 💎)");
+      return false;
+    }
+    return true;
+  });
+  return bonusNotes;
+}
+
+function fin() {
+  ensureDailyState();
+  if (v.dly) {
+    S.daily_tasks.daily_quiz = true;
+    S.dq_count = (S.dq_count || 0) + 1;
+    var dXp = (5 - v.wr) * 5 + 10;
+    S.xp += dXp;
+    S.gems += 15;
+    var cNotes = evaluateChallenges();
+    saveState();
+    return render(
+      "<div class=cen style=\"margin-top:24px\"><div style=\"font-size:64px\">📅</div><h2>Daily Quiz Complete!</h2>" +
+      "<p class=mut>🔥 " + S.streak + "-day streak · +" + dXp + " XP · +15 💎</p></div>" +
+      cNotes.map(function(n) { return "<div class=note>" + n + "</div>"; }).join("") +
+      "<button class=btn onclick=\"home()\">Continue</button>",
+      false
+    );
+  }
+
+  var id = v.id, l = v.lv, earnedXp = 50, earnedGems = 15, all = false;
+  if (dn(id).indexOf(l) < 0) {
+    S.completed_levels[id] = dn(id).concat(l);
+  } else {
+    earnedXp = 20; earnedGems = 5;
+  }
+  S.daily_tasks.lessons += 1;
+  if (!v.wr) {
+    earnedXp += 25;
+    earnedGems += 10;
+    S.perf_count = (S.perf_count || 0) + 1;
+    S.daily_tasks.perfect += 1;
+  }
+  S.xp += earnedXp;
+  S.gems += earnedGems;
+
+  if (dn(id).length === lv(id).length && S.completed_langs.indexOf(id) < 0) {
+    S.completed_langs.push(id);
+    S.gems += 50;
+    all = true;
+  }
+  var cNotes2 = evaluateChallenges();
+  saveState();
+
+  render(
+    "<div class=cen style=\"margin-top:20px\"><div style=\"font-size:64px\">" + (all ? "🏆" : "🎉") + "</div>" +
+    "<h2>Level " + (l + 1) + " Complete!</h2>" +
+    "<p class=mut>" + (v.wr === 0 ? "⭐ Flawless Score!" : "Mistakes: " + v.wr) + "</p>" +
+    "<div class=stat-grid><div class=stat-box><b>+" + earnedXp + "</b><small>XP Earned</small></div>" +
+    "<div class=stat-box><b style=\"color:var(--gem)\">+" + earnedGems + " 💎</b><small>Gems</small></div>" +
+    "<div class=stat-box><b>🔥 " + S.streak + "</b><small>Day Streak</small></div></div></div>" +
+    cNotes2.map(function(n) { return "<div class=note>" + n + "</div>"; }).join("") +
+    "<button class=btn onclick=\"path('" + id + "')\">Next Level →</button>" +
+    "<button class=\"btn alt\" onclick=\"tasksView()\">Claim Daily Task Rewards 🎯</button>",
+    false
+  );
+}
+
+// ============================================================================
+// 8. DAILY TASKS, REWARDS & CHALLENGES ARENA
+// ============================================================================
+function tasksView() {
+  ensureDailyState();
+  var dt = S.daily_tasks;
+  var quests = [
+    { id: "q_lesson", icon: "📚", title: "Complete 1 Lesson", prog: Math.min(1, dt.lessons), max: 1, gem: 20, xp: 25 },
+    { id: "q_two", icon: "⚡", title: "Complete 2 Lessons Today", prog: Math.min(2, dt.lessons), max: 2, gem: 35, xp: 40 },
+    { id: "q_perf", icon: "🎯", title: "Score a Perfect Quiz (0 Mistakes)", prog: Math.min(1, dt.perfect), max: 1, gem: 30, xp: 35 },
+    { id: "q_daily", icon: "📅", title: "Finish Today's Quick Quiz", prog: dt.daily_quiz ? 1 : 0, max: 1, gem: 25, xp: 30 }
+  ];
+
+  render(
+    topHUD() +
+    "<h2>Daily Tasks</h2><p class=mut>Complete tasks to earn Gems 💎 for Challenges.</p>" +
+    quests.map(function(q) {
+      var done = q.prog >= q.max;
+      var claimed = (dt.claimed || []).indexOf(q.id) > -1;
+      return "<div class=card>" +
+        "<div class=row>" +
+          "<div><b>" + q.icon + " " + q.title + "</b><br><small class=mut>Reward: +" + q.gem + " 💎 · +" + q.xp + " XP</small></div>" +
+          (claimed
+            ? "<span class=pill style=\"color:var(--ok)\">✅ Claimed</span>"
+            : done
+              ? "<button class=\"btn sm\" onclick=\"claimQuest('" + q.id + "'," + q.gem + "," + q.xp + ")\">Claim 💎</button>"
+              : "<span class=pill>" + q.prog + "/" + q.max + "</span>") +
+        "</div>" +
+        bar(q.prog / q.max * 100) +
+      "</div>";
+    }).join("") +
+    "<h2 style=\"margin-top:18px\">Challenge Arena</h2><p class=mut>Spend Gems to enter challenges & multiply your XP.</p>" +
+    CHALLENGES_CATALOG.map(function(ch) {
+      var joined = (S.active_challenges || []).indexOf(ch.id) > -1;
+      return "<div class=card>" +
+        "<div class=row><b>" + ch.icon + " " + ch.title + "</b><span class=pill style=\"color:var(--gem)\">Entry: " + ch.cost + " 💎</span></div>" +
+        "<p class=mut style=\"font-size:14px\">" + ch.desc + "</p>" +
+        "<div class=row><small style=\"color:var(--acc);font-weight:700\">Prize: +" + ch.rewardXp + " XP & +" + ch.rewardGems + " 💎</small>" +
+        (joined
+          ? "<span class=pill style=\"color:var(--pri)\">🔥 In Progress</span>"
+          : "<button class=\"btn sm\" onclick=\"joinChallenge('" + ch.id + "'," + ch.cost + ")\">Join (" + ch.cost + " 💎)</button>") +
+        "</div>" +
+      "</div>";
+    }).join(""),
+    true
+  );
+}
+
+function claimQuest(qid, gem, xp) {
+  if ((S.daily_tasks.claimed || []).indexOf(qid) > -1) return;
+  S.daily_tasks.claimed.push(qid);
+  S.gems += gem;
+  S.xp += xp;
+  beep(true);
+  saveState();
+  tasksView();
+}
+
+function joinChallenge(cid, cost) {
+  if (S.gems < cost) return alert("Not enough Gems! Complete Daily Tasks or lessons to earn more 💎.");
+  if ((S.active_challenges || []).indexOf(cid) > -1) return;
+  S.gems -= cost;
+  S.active_challenges.push(cid);
+  beep(true);
+  saveState();
+  tasksView();
+}
+
+// ============================================================================
+// 9. LEADERBOARD & MEDAL PROGRESSION
+// ============================================================================
+async function ranksView() {
+  render(topHUD() + "<h2>Leaderboard</h2><p class=mut>Loading rankings...</p>", true);
+
+  var rows = [];
+  if (sb && !S.isGuest) {
+    var res = await sb.from("profiles")
+      .select("id, username, display_name, avatar, xp, streak, preferences")
+      .order("xp", { ascending: false })
+      .limit(30);
+    if (res.data) {
+      rows = res.data.filter(function(r) {
+        return r.id === S.userId || !r.preferences || r.preferences.public_profile !== false;
+      });
+    }
+  }
+  if (!rows.length) {
+    rows = [
+      { id: "bot1", display_name: "Kagiso M.", username: "kagiso_bw", avatar: "🦅", xp: 920, streak: 14 },
+      { id: "bot2", display_name: "Naledi T.", username: "naledi_gabs", avatar: "🦓", xp: 640, streak: 9 },
+      { id: "bot3", display_name: "Thabo K.", username: "thabo_maun", avatar: "🐘", xp: 310, streak: 5 },
+      { id: "bot4", display_name: "Lesego P.", username: "lesego_fTown", avatar: "🦒", xp: 140, streak: 3 }
+    ];
+  }
+  var foundMe = false;
+  rows = rows.map(function(r) {
+    if (r.id === S.userId || r.username === S.username) {
+      foundMe = true;
+      return { id: S.userId || "me", display_name: S.display_name, username: S.username, avatar: S.avatar, xp: S.xp, streak: S.streak, isMe: true };
+    }
+    return r;
+  });
+  if (!foundMe) {
+    rows.push({ id: S.userId || "me", display_name: S.display_name, username: S.username, avatar: S.avatar, xp: S.xp, streak: S.streak, isMe: true });
+  }
+  rows.sort(function(a, b) { return b.xp - a.xp; });
+
+  var myRank = rows.findIndex(function(r) { return r.isMe; }) + 1;
+  var curMedal = getMedal(S.xp);
+  var nxtMedal = getNextMedal(S.xp);
+
+  render(
+    topHUD() +
+    "<div class=card style=\"border-color:var(--pri)\">" +
+      "<div class=row><div><b>Your Rank: #" + myRank + "</b><br><small class=mut>" + curMedal.icon + " " + curMedal.name + "</small></div>" +
+      "<span class=pill>⭐ " + S.xp + " XP</span></div>" +
+      (nxtMedal
+        ? "<small class=mut style=\"display:block;margin-top:8px\">Next Medal: <b>" + nxtMedal.icon + " " + nxtMedal.name + "</b> (" + (nxtMedal.minXp - S.xp) + " XP to go)</small>" +
+          bar((S.xp - curMedal.minXp) / (nxtMedal.minXp - curMedal.minXp) * 100)
+        : "<small style=\"color:var(--ok)\">👑 Maximum Rank Achieved!</small>") +
+    "</div>" +
+    "<h2>Top Learners</h2>" +
+    rows.map(function(r, idx) {
+      var m = getMedal(r.xp);
+      var rankBadge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "#" + (idx + 1);
+      return "<div class=card style=\"padding:11px 14px;" + (r.isMe ? "border-color:var(--pri);background:var(--card2)" : "") + "\">" +
+        "<div class=row>" +
+          "<div style=\"display:flex;align-items:center;gap:10px;min-width:0\">" +
+            "<b style=\"width:28px;text-align:center\">" + rankBadge + "</b>" +
+            "<span style=\"font-size:26px\">" + r.avatar + "</span>" +
+            "<div style=\"min-width:0\"><b style=\"display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis\">" + esc(r.display_name) + (r.isMe ? " (You)" : "") + "</b>" +
+            "<small class=mut>" + m.icon + " " + m.name + " · 🔥 " + r.streak + "d</small></div>" +
+          "</div>" +
+          "<b style=\"color:var(--acc);flex-shrink:0\">" + r.xp + " XP</b>" +
+        "</div>" +
+      "</div>";
+    }).join(""),
+    true
+  );
+}
+
+// ============================================================================
+// 10. FRIENDS & LANGUAGE PRACTICE INVITES
+// ============================================================================
+async function friendsView(statusMsg) {
+  render(topHUD() + "<h2>Practice Friends</h2><p class=mut>Loading friends...</p>", true);
+
+  var myFriends = [];
+  var invites = [];
+
+  if (sb && !S.isGuest && S.userId) {
+    var fRes = await sb.from("friendships").select("friend_id, profiles!friendships_friend_id_fkey(id, username, display_name, avatar, xp, streak)").eq("user_id", S.userId);
+    if (fRes.data) myFriends = fRes.data.map(function(x) { return x.profiles; }).filter(Boolean);
+
+    var iRes = await sb.from("friend_challenges").select("id, lang_id, message, created_at, profiles!friend_challenges_sender_id_fkey(display_name, avatar)").eq("receiver_id", S.userId).order("created_at", { ascending: false }).limit(5);
+    if (iRes.data) invites = iRes.data;
+  } else {
+    myFriends = JSON.parse(localStorage.getItem("diteme_demo_friends") || "[]");
+  }
+
+  render(
+    topHUD() +
+    "<h2>Add a Friend</h2>" +
+    (statusMsg ? "<div class=note>" + esc(statusMsg) + "</div>" : "") +
+    "<div class=card>" +
+      "<div class=row><input id=fr_search class=inp style=\"margin:0\" placeholder=\"Enter friend's username...\">" +
+      "<button class=\"btn sm\" onclick=\"addFriend()\">Add</button></div>" +
+      "<small class=mut>Share your username: <b>@" + esc(S.username) + "</b></small>" +
+    "</div>" +
+    (invites.length ? "<h2>Practice Invites</h2>" + invites.map(function(inv) {
+      var lg = lang(inv.lang_id) || ["tn", "Setswana", "🦓"];
+      return "<div class=card style=\"border-color:var(--acc)\">" +
+        "<div class=row><div><b>" + (inv.profiles ? inv.profiles.avatar + " " + esc(inv.profiles.display_name) : "Friend") + "</b> challenged you in <b>" + lg[1] + "</b>!" +
+        "<br><small class=mut>" + esc(inv.message || "Let's practice together!") + "</small></div>" +
+        "<button class=\"btn sm\" onclick=\"path('" + lg[0] + "')\">Practice</button></div></div>";
+    }).join("") : "") +
+    "<h2>Your Friends (" + myFriends.length + ")</h2>" +
+    (myFriends.length === 0
+      ? "<div class=card><p class=mut>No friends added yet. Search a username above to add friends and send language practice challenges!</p></div>"
+      : myFriends.map(function(fr) {
+          var m = getMedal(fr.xp || 0);
+          return "<div class=card>" +
+            "<div class=row>" +
+              "<div style=\"display:flex;align-items:center;gap:10px\">" +
+                "<span style=\"font-size:30px\">" + fr.avatar + "</span>" +
+                "<div><b>" + esc(fr.display_name) + "</b> <small class=mut>@" + esc(fr.username) + "</small><br>" +
+                "<small class=mut>" + m.icon + " " + (fr.xp || 0) + " XP · 🔥 " + (fr.streak || 1) + "d</small></div>" +
+              "</div>" +
+              "<button class=\"btn sm alt\" onclick=\"openPracticeNudge('" + fr.id + "','" + esc(fr.display_name) + "')\">Practice 🎯</button>" +
+            "</div>" +
+          "</div>";
+        }).join("")),
+    true
+  );
+}
+
+async function addFriend() {
+  var q = document.getElementById("fr_search").value.trim().toLowerCase().replace(/^@/, "");
+  if (!q) return;
+  if (q === S.username.toLowerCase()) return friendsView("You cannot add yourself as a friend.");
+
+  if (sb && !S.isGuest && S.userId) {
+    var uRes = await sb.from("profiles").select("id, username, display_name, preferences").eq("username", q).single();
+    if (!uRes.data) return friendsView("No learner found with username @" + q);
+    if (uRes.data.preferences && uRes.data.preferences.friend_requests === false) {
+      return friendsView("@" + q + " has disabled friend requests in their privacy settings.");
+    }
+    var ins = await sb.from("friendships").insert({ user_id: S.userId, friend_id: uRes.data.id });
+    if (ins.error) return friendsView("You are already friends with @" + q + "!");
+    friendsView("✅ Added " + uRes.data.display_name + " (@" + q + ")!");
+  } else {
+    var list = JSON.parse(localStorage.getItem("diteme_demo_friends") || "[]");
+    list.push({ id: "f" + Date.now(), username: q, display_name: q.charAt(0).toUpperCase() + q.slice(1), avatar: "🦓", xp: 180, streak: 4 });
+    localStorage.setItem("diteme_demo_friends", JSON.stringify(list));
+    friendsView("✅ Added @" + q + " (Local Demo Mode)!");
+  }
+}
+
+function openPracticeNudge(fid, fname) {
+  openModal(
+    "<h2>Practice with " + esc(fname) + "</h2>" +
+    "<p class=mut>Pick a language to send a friendly practice challenge:</p>" +
+    "<select id=pr_lang class=inp>" + L.map(function(l) { return "<option value='" + l[0] + "'>" + l[2] + " " + l[1] + "</option>"; }).join("") + "</select>" +
+    "<input id=pr_msg class=inp value=\"Dumela! Let's practice together on Diteme!\" maxlength=80>" +
+    "<button class=btn onclick=\"sendPracticeNudge('" + fid + "','" + esc(fname) + "')\">Send Practice Invite 🚀</button>" +
+    "<button class=\"btn alt\" onclick=\"closeModal()\">Cancel</button>"
+  );
+}
+
+async function sendPracticeNudge(fid, fname) {
+  var lid = document.getElementById("pr_lang").value;
+  var msg = document.getElementById("pr_msg").value.trim();
+  if (sb && !S.isGuest && S.userId) {
+    await sb.from("friend_challenges").insert({ sender_id: S.userId, receiver_id: fid, lang_id: lid, message: msg });
+  }
+  closeModal();
+  friendsView("🎯 Sent a " + lang(lid)[1] + " practice invite to " + fname + "!");
+}
+
+// ============================================================================
+// 11. RICH PROFILE & COMPREHENSIVE SETTINGS MENU
+// ============================================================================
+function profileView() {
+  var medal = getMedal(S.xp);
+  var achievements = [
+    ["🌱", "First Steps", totalLevelsDone() >= 1],
+    ["🔥", "3-Day Streak", S.best_streak >= 3],
+    ["🌋", "7-Day Streak", S.best_streak >= 7],
+    ["🎯", "Flawless Quiz", (S.perf_count || 0) >= 1],
+    ["📅", "Daily Regular", (S.dq_count || 0) >= 3],
+    ["🌍", "Multi-Lingual", languagesStartedCount() >= 2],
+    ["💎", "Gem Collector", S.gems >= 100],
+    ["🏆", "Language Master", S.completed_langs.length >= 1]
+  ];
+
+  render(
+    "<div class=row><h2>Profile</h2><button class=\"btn sm alt\" onclick=\"settingsView()\">⚙️ Settings</button></div>" +
+    "<div class=\"card cen\" style=\"padding:20px 14px\">" +
+      "<div style=\"font-size:56px;line-height:1.1\">" + S.avatar + "</div>" +
+      "<h2 style=\"margin:8px 0 2px\">" + esc(S.display_name) + "</h2>" +
+      "<div class=mut style=\"font-size:13px\">@" + esc(S.username) + " · Native: " + esc(S.native_lang) + "</div>" +
+      "<div style=\"margin:8px 0\"><span class=pill style=\"border-color:var(--acc);color:var(--acc)\">" + medal.icon + " " + medal.name + "</span> " +
+      "<span class=pill>🎯 " + esc(S.learning_goal) + "</span></div>" +
+      "<p style=\"font-size:14px;margin-top:8px\">" + esc(S.bio) + "</p>" +
+    "</div>" +
+    "<div class=stat-grid>" +
+      "<div class=stat-box><b>🔥 " + S.streak + "</b><small>Streak (Best " + S.best_streak + ")</small></div>" +
+      "<div class=stat-box><b style=\"color:var(--acc)\">⭐ " + S.xp + "</b><small>Total XP</small></div>" +
+      "<div class=stat-box><b>📚 " + totalLevelsDone() + "</b><small>Levels Done</small></div>" +
+    "</div>" +
+    "<h3>Medal Progression</h3>" +
+    "<div class=card>" +
+      MEDALS.map(function(m) {
+        var unlocked = S.xp >= m.minXp;
+        return "<div class=row style=\"padding:6px 0;opacity:" + (unlocked ? 1 : 0.45) + "\">" +
+          "<div><b>" + m.icon + " " + m.name + "</b><br><small class=mut>" + m.desc + "</small></div>" +
+          "<small class=pill>" + (unlocked ? "✅ Unlocked" : m.minXp + " XP") + "</small>" +
+        "</div>";
+      }).join("") +
+    "</div>" +
+    "<h3>Achievements</h3>" +
+    "<div>" + achievements.map(function(a) {
+      return "<span class=chip style=\"cursor:default;opacity:" + (a[2] ? 1 : 0.38) + "\">" + a[0] + " " + a[1] + "</span>";
+    }).join("") + "</div>" +
+    "<div class=card style=\"margin-top:14px\">" +
+      "<b>📲 Install Diteme on Your Phone</b>" +
+      "<p class=mut style=\"font-size:13px\"><b>Android (Chrome):</b> Tap ⋮ menu → <i>Install app</i> or <i>Add to Home screen</i>.<br>" +
+      "<b>iPhone (Safari):</b> Tap Share ⬆️ → <i>Add to Home Screen</i>.</p>" +
+    "</div>" +
+    "<div class=cen style=\"margin-top:10px\">" +
+      "<button class=link onclick=\"showLegal('terms')\">Terms of Service</button> · " +
+      "<button class=link onclick=\"showLegal('privacy')\">Privacy Policy</button>" +
+    "</div>",
+    true
+  );
+}
+
+function settingsView() {
+  render(
+    back("Profile", "profileView()") +
+    "<h2>Settings</h2>" +
+    "<button class=card onclick=\"editProfileModal()\"><div class=row><div><b>✏️ Edit Profile</b><br><small class=mut>Name, avatar, bio, native language & goal</small></div><span>›</span></div></button>" +
+    "<button class=card onclick=\"preferencesModal()\"><div class=row><div><b>🎨 Preferences</b><br><small class=mut>Dark/Light theme & sound effects</small></div><span>›</span></div></button>" +
+    "<button class=card onclick=\"notificationsModal()\"><div class=row><div><b>🔔 Notifications</b><br><small class=mut>Daily streak reminders & friend nudges</small></div><span>›</span></div></button>" +
+    "<button class=card onclick=\"privacyModal()\"><div class=row><div><b>🔒 Privacy Settings</b><br><small class=mut>Leaderboard visibility & friend requests</small></div><span>›</span></div></button>" +
+    "<button class=card onclick=\"helpFeedbackModal()\"><div class=row><div><b>💬 Help Center & Feedback</b><br><small class=mut>FAQs, report a translation or suggest words</small></div><span>›</span></div></button>" +
+    "<button class=card onclick=\"showLegal('terms')\"><div class=row><div><b>📜 Terms of Service</b><br><small class=mut>Platform rules & fair play</small></div><span>›</span></div></button>" +
+    "<button class=card onclick=\"showLegal('privacy')\"><div class=row><div><b>🛡️ Privacy Policy</b><br><small class=mut>How your learning data is protected</small></div><span>›</span></div></button>" +
+    "<button class=\"btn danger\" style=\"margin-top:18px\" onclick=\"signOut()\">Sign Out</button>",
+    true
+  );
+}
+
+function editProfileModal() {
+  openModal(
+    "<h2>Edit Profile</h2>" +
+    "<label class=mut>Choose Avatar</label><div>" +
+    AVATARS.map(function(a) {
+      return "<button class=\"chip" + (a === S.avatar ? " on" : "") + "\" onclick=\"S.avatar='" + a + "';editProfileModal()\">" + a + "</button>";
+    }).join("") + "</div>" +
+    "<label class=mut>Display Name</label><input id=ed_name class=inp maxlength=24 value=\"" + esc(S.display_name) + "\">" +
+    "<label class=mut>Username</label><input id=ed_user class=inp maxlength=18 value=\"" + esc(S.username) + "\">" +
+    "<label class=mut>Bio</label><input id=ed_bio class=inp maxlength=90 value=\"" + esc(S.bio) + "\">" +
+    "<label class=mut>Native Language</label><input id=ed_nat class=inp maxlength=24 value=\"" + esc(S.native_lang) + "\">" +
+    "<label class=mut>Daily Goal</label><select id=ed_goal class=inp>" +
+      ["5 mins / day", "10 mins / day", "20 mins / day", "Fluent Traveler"].map(function(g) {
+        return "<option" + (S.learning_goal === g ? " selected" : "") + ">" + g + "</option>";
+      }).join("") +
+    "</select>" +
+    "<button class=btn onclick=\"saveEditedProfile()\">Save Changes</button>" +
+    "<button class=\"btn alt\" onclick=\"closeModal()\">Cancel</button>"
+  );
+}
+
+async function saveEditedProfile() {
+  S.display_name = document.getElementById("ed_name").value.trim() || S.display_name;
+  S.username = document.getElementById("ed_user").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "") || S.username;
+  S.bio = document.getElementById("ed_bio").value.trim();
+  S.native_lang = document.getElementById("ed_nat").value.trim() || "Setswana";
+  S.learning_goal = document.getElementById("ed_goal").value;
+  await saveState();
+  closeModal();
+  profileView();
+}
+
+function preferencesModal() {
+  openModal(
+    "<h2>Preferences</h2>" +
+    "<div class=card><div class=row><div><b>Theme</b><br><small class=mut>Sleek Black or Warm Sand</small></div>" +
+    "<button class=\"btn sm\" onclick=\"S.preferences.theme=(S.preferences.theme==='dark'?'light':'dark');document.documentElement.setAttribute('data-theme',S.preferences.theme);saveState();preferencesModal()\">" +
+    (S.preferences.theme === "dark" ? "🌙 Dark" : "☀️ Light") + "</button></div></div>" +
+    "<div class=card><div class=row><div><b>Quiz Sound Effects</b><br><small class=mut>Audio chimes on answers</small></div>" +
+    "<button class=\"btn sm\" onclick=\"S.preferences.sound=!S.preferences.sound;saveState();preferencesModal()\">" +
+    (S.preferences.sound ? "🔊 On" : "🔇 Off") + "</button></div></div>" +
+    "<button class=btn onclick=\"closeModal()\">Done</button>"
+  );
+}
+
+function notificationsModal() {
+  openModal(
+    "<h2>Notifications</h2>" +
+    "<div class=card><div class=row><div><b>Daily Streak Reminder</b><br><small class=mut>Remind me before midnight to keep my streak</small></div>" +
+    "<input type=checkbox " + (S.preferences.reminders ? "checked" : "") + " onchange=\"S.preferences.reminders=this.checked;saveState()\"></div></div>" +
+    "<button class=btn onclick=\"requestBrowserNotifs()\">Enable Phone Push Alerts 🔔</button>" +
+    "<button class=\"btn alt\" onclick=\"closeModal()\">Done</button>"
+  );
+}
+
+function requestBrowserNotifs() {
+  if ("Notification" in window) {
+    Notification.requestPermission().then(function(p) {
+      alert(p === "granted" ? "✅ Notifications enabled!" : "Permission was not granted in browser settings.");
+    });
+  } else {
+    alert("Push notifications are supported once installed to your Home Screen.");
+  }
+}
+
+function privacyModal() {
+  openModal(
+    "<h2>Privacy Settings</h2>" +
+    "<div class=card><div class=row><div><b>Public Leaderboard</b><br><small class=mut>Show my rank, XP, and medal to others</small></div>" +
+    "<input type=checkbox " + (S.preferences.public_profile !== false ? "checked" : "") + " onchange=\"S.preferences.public_profile=this.checked;saveState()\"></div></div>" +
+    "<div class=card><div class=row><div><b>Allow Friend Requests</b><br><small class=mut>Let learners find me by @username</small></div>" +
+    "<input type=checkbox " + (S.preferences.friend_requests !== false ? "checked" : "") + " onchange=\"S.preferences.friend_requests=this.checked;saveState()\"></div></div>" +
+    "<button class=btn onclick=\"closeModal()\">Save & Close</button>"
+  );
+}
+
+function helpFeedbackModal() {
+  openModal(
+    "<h2>Help Center & Feedback</h2>" +
+    "<div class=card><b>How do I earn Gems 💎?</b><p class=mut style=\"font-size:13px\">Complete lessons, ace quizzes with 0 mistakes, and claim daily quests in the <b>Tasks</b> tab.</p></div>" +
+    "<div class=card><b>Why are some levels marked Coming Soon?</b><p class=mut style=\"font-size:13px\">We partner with native speakers across Botswana & Southern Africa to verify spelling and audio before publishing.</p></div>" +
+    "<h3>Send Feedback / Suggest Words</h3>" +
+    "<textarea id=fb_txt class=inp rows=3 placeholder=\"Suggest a phrase, report a typo, or share feedback...\"></textarea>" +
+    "<button class=btn onclick=\"alert('✅ Thank you! Your feedback has been recorded for the Diteme team.');closeModal()\">Submit Feedback</button>" +
+    "<button class=\"btn alt\" onclick=\"closeModal()\">Close</button>"
+  );
+}
+
+async function signOut() {
+  if (sb && !S.isGuest) {
+    await sb.auth.signOut();
+  }
+  localStorage.removeItem("diteme_v3_state");
+  S.userId = null;
+  S.isGuest = false;
+  document.getElementById("nav-root").innerHTML = "";
+  authView();
+}
+
+// ============================================================================
+// 12. SERVICE WORKER & APP BOOTSTRAP
+// ============================================================================
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("/sw.js").catch(function() {});
+  });
+}
+
+(async function boot() {
+  if (sb) {
+    var sess = await sb.auth.getSession();
+    if (sess.data && sess.data.session && sess.data.session.user) {
+      return loadCloudProfile(sess.data.session.user);
+    }
+  }
+  var localSaved = localStorage.getItem("diteme_v3_state");
+  if (localSaved) {
+    try {
+      var parsed = JSON.parse(localSaved);
+      if (parsed && parsed.isGuest) return startGuest();
+    } catch (e) {}
+  }
+  authView();
+})();
+</script>
+</body>
+</html>
